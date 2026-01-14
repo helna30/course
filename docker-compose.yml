@@ -1,0 +1,56 @@
+version: '3.8'
+
+services:
+  
+  postgres:
+    image: postgres:15-alpine
+    container_name: course-db-container
+    environment:
+      POSTGRES_DB: course_db
+      POSTGRES_PASSWORD: postgres 
+      POSTGRES_USER: postgres     
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  course-service:
+    build: ./course-service
+    container_name: lumen-app-container
+    ports:
+      - "8001:8000"
+    depends_on:
+      - postgres
+    
+    volumes:
+      - ./course-service:/var/www
+  # ======================
+  # DATABASE REVIEW SERVICE
+  # ======================
+  mysql:
+    image: mysql:8
+    container_name: review-db-container
+    environment:
+      MYSQL_DATABASE: review_db
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysqldata:/var/lib/mysql
+
+  # ======================
+  # REVIEW SERVICE (NODE.JS)
+  # ======================
+  review-service:
+    build: ./review-service
+    container_name: review-service-container
+    ports:
+      - "3001:3000"
+    depends_on:
+      - mysql
+    volumes:
+      - ./review-service:/app
+
+volumes:
+  pgdata:
+  mysqldata:
